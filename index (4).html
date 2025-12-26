@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крипто Трекер - Bitcoin & Ethereum</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --bitcoin-color: #F7931A;
+            --ethereum-color: #627EEA;
+            --dark-color: #1a1a2e;
+            --card-color: #16213e;
+            --text-color: #e6e6e6;
+            --positive-color: #00d09c;
+            --negative-color: #ff4d4d;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--dark-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--card-color) 0%, #0f3460 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--bitcoin-color), var(--ethereum-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+        
+        .subtitle {
+            color: #8a94a6;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 25px;
+        }
+        
+        .last-update {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(90deg, var(--bitcoin-color), var(--ethereum-color));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+        
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .crypto-card {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .crypto-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .crypto-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .crypto-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+        
+        .bitcoin-icon {
+            background-color: rgba(247, 147, 26, 0.2);
+            color: var(--bitcoin-color);
+        }
+        
+        .ethereum-icon {
+            background-color: rgba(98, 126, 234, 0.2);
+            color: var(--ethereum-color);
+        }
+        
+        .crypto-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .crypto-symbol {
+            color: #8a94a6;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+        
+        .price-container {
+            margin-bottom: 25px;
+        }
+        
+        .current-price {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .price-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .price-up {
+            background-color: rgba(0, 208, 156, 0.2);
+            color: var(--positive-color);
+        }
+        
+        .price-down {
+            background-color: rgba(255, 77, 77, 0.2);
+            color: var(--negative-color);
+        }
+        
+        .change-icon {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .crypto-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .detail-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .detail-label {
+            color: #8a94a6;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        
+        .detail-value {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .market-stats {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+        }
+        
+        .market-stats h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #fff;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .stats-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stats-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .stats-label {
+            color: #8a94a6;
+            font-size: 1rem;
+        }
+        
+        .loader {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #8a94a6;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(255, 77, 77, 0.1);
+            color: var(--negative-color);
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 77, 77, 0.3);
+        }
+        
+        .update-info {
+            text-align: center;
+            color: #8a94a6;
+            font-size: 0.9rem;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #8a94a6;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .api-info {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Крипто Трекер</h1>
+            <p class="subtitle">Мониторинг курсов Bitcoin и Ethereum в реальном времени с использованием CoinGecko API</p>
+            <div class="last-update">
+                <i class="fas fa-sync-alt"></i> Обновлено: <span id="lastUpdate">Загрузка...</span>
+            </div>
+            <br>
+            <button class="refresh-btn" id="refreshBtn">
+                <i class="fas fa-redo-alt"></i> Обновить данные
+            </button>
+        </header>
+        
+        <div id="loader" class="loader">
+            <i class="fas fa-spinner fa-spin fa-2x"></i><br><br>
+            Загрузка данных о криптовалютах...
+        </div>
+        
+        <div id="errorContainer" class="error" style="display: none;">
+            <i class="fas fa-exclamation-triangle fa-2x"></i><br><br>
+            Ошибка загрузки данных. Пожалуйста, проверьте подключение к интернету и попробуйте снова.
+        </div>
+        
+        <div class="crypto-grid" id="cryptoContainer" style="display: none;">
+            <!-- Карточки криптовалют будут загружены здесь -->
+        </div>
+        
+        <div class="market-stats" id="marketStats" style="display: none;">
+            <h2><i class="fas fa-chart-line"></i> Общая статистика рынка</h2>
+            <div class="stats-grid" id="statsGrid">
+                <!-- Статистика рынка будет загружена здесь -->
+            </div>
+        </div>
+        
+        <div class="update-info">
+            <p>Данные обновляются автоматически каждые 60 секунд</p>
+            <p class="api-info">Источник данных: CoinGecko API</p>
+        </div>
+        
+        <footer>
+            <p>Крипто Трекер &copy; 2023 | Отслеживание курсов Bitcoin и Ethereum в реальном времени</p>
+        </footer>
+    </div>
+
+    <script>
+        // Основные переменные
+        const cryptoContainer = document.getElementById('cryptoContainer');
+        const loader = document.getElementById('loader');
+        const errorContainer = document.getElementById('errorContainer');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const lastUpdateEl = document.getElementById('lastUpdate');
+        const marketStats = document.getElementById('marketStats');
+        const statsGrid = document.getElementById('statsGrid');
+        
+        // ID криптовалют для отслеживания
+        const cryptoIds = ['bitcoin', 'ethereum'];
+        let cryptoData = {};
+        let updateInterval;
+        
+        // Форматирование чисел
+        function formatNumber(num, decimals = 2) {
+            if (num === null || num === undefined) return 'N/A';
+            return new Intl.NumberFormat('ru-RU', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(num);
+        }
+        
+        // Форматирование больших чисел (рыночная капитализация, объем)
+        function formatLargeNumber(num) {
+            if (num >= 1e12) {
+                return formatNumber(num / 1e12, 2) + ' трлн $';
+            } else if (num >= 1e9) {
+                return formatNumber(num / 1e9, 2) + ' млрд $';
+            } else if (num >= 1e6) {
+                return formatNumber(num / 1e6, 2) + ' млн $';
+            } else {
+                return formatNumber(num, 2) + ' $';
+            }
+        }
+        
+        // Форматирование процентов
+        function formatPercent(num) {
+            if (num === null || num === undefined) return 'N/A';
+            const prefix = num >= 0 ? '+' : '';
+            return prefix + num.toFixed(2) + '%';
+        }
+        
+        // Получение данных о криптовалютах
+        async function fetchCryptoData() {
+            try {
+                showLoader();
+                
+                // Используем CoinGecko API для получения данных
+                const response = await fetch(
+                    `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${cryptoIds.join(',')}&order=market_cap_desc&per_page=100&page=1&sparkline=false&locale=ru`
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Преобразуем массив в объект для удобства доступа
+                cryptoData = {};
+                data.forEach(crypto => {
+                    cryptoData[crypto.id] = crypto;
+                });
+                
+                hideLoader();
+                displayCryptoData();
+                displayMarketStats();
+                updateLastUpdateTime();
+                
+            } catch (error) {
+                console.error('Ошибка при загрузке данных:', error);
+                showError();
+            }
+        }
+        
+        // Отображение данных о криптовалютах
+        function displayCryptoData() {
+            cryptoContainer.innerHTML = '';
+            cryptoContainer.style.display = 'grid';
+            
+            cryptoIds.forEach(id => {
+                const crypto = cryptoData[id];
+                if (!crypto) return;
+                
+                const priceChange = crypto.price_change_percentage_24h || 0;
+                const priceChangeClass = priceChange >= 0 ? 'price-up' : 'price-down';
+                const changeIcon = priceChange >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+                
+                const card = document.createElement('div');
+                card.className = 'crypto-card';
+                card.innerHTML = `
+                    <div class="crypto-header">
+                        <div class="crypto-icon ${id}-icon">
+                            ${id === 'bitcoin' ? '₿' : 'Ξ'}
+                        </div>
+                        <div>
+                            <div class="crypto-name">${crypto.name} <span class="crypto-symbol">${crypto.symbol.toUpperCase()}</span></div>
+                            <div class="detail-label">Ранг: #${crypto.market_cap_rank || 'N/A'}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="price-container">
+                        <div class="current-price">${formatNumber(crypto.current_price, 2)} $</div>
+                        <div class="price-change ${priceChangeClass}">
+                            <i class="fas ${changeIcon} change-icon"></i>
+                            ${formatPercent(priceChange)} за 24ч
+                        </div>
+                    </div>
+                    
+                    <div class="crypto-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Рыночная капитализация</div>
+                            <div class="detail-value">${formatLargeNumber(crypto.market_cap)}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Суточный объем</div>
+                            <div class="detail-value">${formatLargeNumber(crypto.total_volume)}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Макс. цена (24ч)</div>
+                            <div class="detail-value">${formatNumber(crypto.high_24h, 2)} $</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Мин. цена (24ч)</div>
+                            <div class="detail-value">${formatNumber(crypto.low_24h, 2)} $</div>
+                        </div>
+                    </div>
+                `;
+                
+                cryptoContainer.appendChild(card);
+            });
+        }
+        
+        // Отображение общей статистики рынка
+        function displayMarketStats() {
+            marketStats.style.display = 'block';
+            
+            // Рассчитываем общую рыночную капитализацию и объем
+            let totalMarketCap = 0;
+            let totalVolume = 0;
+            
+            cryptoIds.forEach(id => {
+                const crypto = cryptoData[id];
+                if (crypto) {
+                    totalMarketCap += crypto.market_cap || 0;
+                    totalVolume += crypto.total_volume || 0;
+                }
+            });
+            
+            // Рассчитываем среднее изменение цены
+            let totalChange = 0;
+            let count = 0;
+            
+            cryptoIds.forEach(id => {
+                const crypto = cryptoData[id];
+                if (crypto && crypto.price_change_percentage_24h !== null) {
+                    totalChange += crypto.price_change_percentage_24h;
+                    count++;
+                }
+            });
+            
+            const avgChange = count > 0 ? totalChange / count : 0;
+            const avgChangeClass = avgChange >= 0 ? 'price-up' : 'price-down';
+            const avgChangeIcon = avgChange >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+            
+            statsGrid.innerHTML = `
+                <div class="stats-item">
+                    <div class="stats-value">${formatLargeNumber(totalMarketCap)}</div>
+                    <div class="stats-label">Общая капитализация</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-value">${formatLargeNumber(totalVolume)}</div>
+                    <div class="stats-label">Общий суточный объем</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-value ${avgChangeClass}">
+                        <i class="fas ${avgChangeIcon}"></i> ${formatPercent(avgChange)}
+                    </div>
+                    <div class="stats-label">Среднее изменение (24ч)</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-value">${cryptoIds.length}</div>
+                    <div class="stats-label">Отслеживаемых активов</div>
+                </div>
+            `;
+        }
+        
+        // Обновление времени последнего обновления
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const dateString = now.toLocaleDateString('ru-RU');
+            lastUpdateEl.textContent = `${dateString} ${timeString}`;
+        }
+        
+        // Автоматическое обновление данных
+        function startAutoUpdate() {
+            // Останавливаем предыдущий интервал, если он существует
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+            
+            // Запускаем новый интервал обновления каждые 60 секунд
+            updateInterval = setInterval(fetchCryptoData, 60000);
+        }
+        
+        // Вспомогательные функции
+        function showLoader() {
+            loader.style.display = 'block';
+            cryptoContainer.style.display = 'none';
+            marketStats.style.display = 'none';
+            errorContainer.style.display = 'none';
+        }
+        
+        function hideLoader() {
+            loader.style.display = 'none';
+        }
+        
+        function showError() {
+            loader.style.display = 'none';
+            cryptoContainer.style.display = 'none';
+            marketStats.style.display = 'none';
+            errorContainer.style.display = 'block';
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCryptoData();
+            startAutoUpdate();
+            
+            // Обработчик кнопки обновления
+            refreshBtn.addEventListener('click', () => {
+                fetchCryptoData();
+            });
+        });
+        
+        // Обновление данных при возвращении на вкладку
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                fetchCryptoData();
+            }
+        });
+    </script>
+</body>
+</html>
